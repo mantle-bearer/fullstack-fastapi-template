@@ -17,7 +17,7 @@ import {
   RouterProvider,
   useNavigate
 } from "@tanstack/react-router";
-import { Briefcase, ChevronDown, Home, MoreVertical, PanelLeft, Plus, Users } from "lucide-react";
+import { Briefcase, ChevronDown, Home, MoreVertical, PanelLeft, Plus, Users, X } from "lucide-react";
 
 import { Footer } from "@/components/Common/Footer";
 import { Logo } from "@/components/Common/Logo";
@@ -247,33 +247,40 @@ function ResetPasswordPage() {
   );
 }
 
-function Sidebar() {
+function Sidebar({
+  className = "",
+  onNavigate
+}: {
+  className?: string;
+  onNavigate?: () => void;
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const isAdmin = hasRole(user, "admin");
 
   async function signOut() {
+    onNavigate?.();
     await logout();
     await navigate({ to: "/login" });
   }
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${className}`.trim()}>
       <div>
         <div className="sidebar-logo">
           <Logo />
         </div>
         <nav className="sidebar-nav">
-          <Link to="/" className="nav-link" activeProps={{ className: "nav-link active" }}>
+          <Link to="/" className="nav-link" activeProps={{ className: "nav-link active" }} onClick={onNavigate}>
             <Home size={17} />
             <span>Dashboard</span>
           </Link>
-          <Link to="/items" className="nav-link" activeProps={{ className: "nav-link active" }}>
+          <Link to="/items" className="nav-link" activeProps={{ className: "nav-link active" }} onClick={onNavigate}>
             <Briefcase size={17} />
             <span>Items</span>
           </Link>
           {isAdmin ? (
-            <Link to="/admin" className="nav-link" activeProps={{ className: "nav-link active" }}>
+            <Link to="/admin" className="nav-link" activeProps={{ className: "nav-link active" }} onClick={onNavigate}>
               <Users size={17} />
               <span>Admin</span>
             </Link>
@@ -289,7 +296,9 @@ function Sidebar() {
             <ChevronDown size={14} />
           </summary>
           <div className="menu-panel">
-            <Link to="/settings">User Settings</Link>
+            <Link to="/settings" onClick={onNavigate}>
+              User Settings
+            </Link>
             <button type="button" onClick={() => void signOut()}>
               Log Out
             </button>
@@ -302,18 +311,63 @@ function Sidebar() {
 
 function AppShell({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [drawerOpen]);
 
   if (isLoading) return <main className="loading">Loading...</main>;
   if (!user) return <Navigate to="/login" />;
 
   return (
     <main className="layout">
-      <Sidebar />
+      <Sidebar className="desktop-sidebar" />
+      {drawerOpen ? (
+        <div className="mobile-drawer-layer" role="presentation" onMouseDown={() => setDrawerOpen(false)}>
+          <aside
+            className="mobile-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <button className="icon-button drawer-close" type="button" aria-label="Close menu" onClick={() => setDrawerOpen(false)}>
+              <X size={18} />
+            </button>
+            <Sidebar className="drawer-sidebar" onNavigate={() => setDrawerOpen(false)} />
+          </aside>
+        </div>
+      ) : null}
       <section className="layout-main">
         <header className="topbar">
-          <button className="icon-button" type="button" aria-label="Toggle sidebar">
+          <button
+            className="icon-button mobile-menu-button"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={drawerOpen}
+            onClick={() => setDrawerOpen(true)}
+          >
             <PanelLeft size={18} />
           </button>
+          <Logo variant="icon" className="topbar-logo" />
+          <span className="topbar-title">Full Stack FastAPI</span>
+          <div className="topbar-spacer" />
+          <AppearanceButton />
         </header>
         <div className="page-container">{children}</div>
         <Footer />
@@ -337,12 +391,16 @@ function DashboardPage() {
 function RowActions({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [mobile, setMobile] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
 
     function placeMenu() {
+      const useMobileSheet = window.matchMedia("(max-width: 760px)").matches;
+      setMobile(useMobileSheet);
+      if (useMobileSheet) return;
       const trigger = triggerRef.current;
       if (!trigger) return;
       const rect = trigger.getBoundingClientRect();
@@ -357,11 +415,18 @@ function RowActions({ children }: { children: React.ReactNode }) {
     }
 
     placeMenu();
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
     window.addEventListener("resize", placeMenu);
     window.addEventListener("scroll", placeMenu, true);
+    window.addEventListener("keydown", closeOnEscape);
     return () => {
       window.removeEventListener("resize", placeMenu);
       window.removeEventListener("scroll", placeMenu, true);
+      window.removeEventListener("keydown", closeOnEscape);
     };
   }, [children, open]);
 
@@ -376,7 +441,21 @@ function RowActions({ children }: { children: React.ReactNode }) {
       >
         <MoreVertical size={18} />
       </button>
-      {open ? (
+      {open && mobile ? (
+        <div className="action-sheet-layer" role="presentation" onMouseDown={() => setOpen(false)}>
+          <div
+            className="action-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Row actions"
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={() => setOpen(false)}
+          >
+            {children}
+          </div>
+        </div>
+      ) : null}
+      {open && !mobile ? (
         <div className="row-menu" style={{ top: position.top, left: position.left, right: "auto" }}>
           {children}
         </div>
@@ -458,6 +537,30 @@ function ItemsPage() {
             </td>
           </tr>
         )}
+        renderMobileRow={(item) => (
+          <article className="mobile-row-card" key={item.id}>
+            <div className="mobile-row-top">
+              <div>
+                <h2>{item.title}</h2>
+                <p className={!item.description ? "muted italic" : "muted"}>{item.description || "No description"}</p>
+              </div>
+              <RowActions>
+                <button type="button" onClick={() => openForm(item)}>
+                  Edit
+                </button>
+                <button type="button" onClick={() => void remove(item)}>
+                  Delete
+                </button>
+              </RowActions>
+            </div>
+            <dl className="mobile-row-meta">
+              <div>
+                <dt>ID</dt>
+                <dd className="mono">{item.id}</dd>
+              </div>
+            </dl>
+          </article>
+        )}
       />
       <Modal title={editing ? "Edit Item" : "Add Item"} open={open} onClose={() => setOpen(false)}>
         <form
@@ -486,12 +589,13 @@ type DataTableProps<T> = {
   rows: T[];
   empty: string;
   renderRow: (row: T) => React.ReactNode;
+  renderMobileRow: (row: T) => React.ReactNode;
 };
 
-function DataTable<T>({ headers, rows, empty, renderRow }: DataTableProps<T>) {
+function DataTable<T>({ headers, rows, empty, renderRow, renderMobileRow }: DataTableProps<T>) {
   return (
     <section className="table-shell">
-      <table>
+      <table className="desktop-table">
         <thead>
           <tr>
             {headers.map((header) => (
@@ -511,6 +615,9 @@ function DataTable<T>({ headers, rows, empty, renderRow }: DataTableProps<T>) {
           )}
         </tbody>
       </table>
+      <div className="mobile-list">
+        {rows.length ? rows.map(renderMobileRow) : <EmptyState>{empty}</EmptyState>}
+      </div>
     </section>
   );
 }
@@ -609,6 +716,45 @@ function AdminPage() {
                 </RowActions>
               </td>
             </tr>
+          );
+        }}
+        renderMobileRow={(target) => {
+          const admin = hasRole(target, "admin");
+          return (
+            <article className="mobile-row-card" key={target.id}>
+              <div className="mobile-row-top">
+                <div>
+                  <h2>
+                    {target.full_name || "N/A"}
+                    {target.id === user?.id ? <Badge className="you-badge">You</Badge> : null}
+                  </h2>
+                  <p className="muted">{target.email}</p>
+                </div>
+                <RowActions>
+                  <button type="button" onClick={() => void setActive(target, !target.is_active)}>
+                    {target.is_active ? "Deactivate" : "Activate"}
+                  </button>
+                  <button type="button" disabled={target.id === user?.id} onClick={() => void deleteUser(target)}>
+                    Delete
+                  </button>
+                </RowActions>
+              </div>
+              <dl className="mobile-row-meta mobile-row-meta-inline">
+                <div>
+                  <dt>Role</dt>
+                  <dd>
+                    <Badge tone={admin ? "good" : "neutral"}>{admin ? "Superuser" : "User"}</Badge>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>
+                    <span className="status-dot" />
+                    {target.is_active ? "Active" : "Inactive"}
+                  </dd>
+                </div>
+              </dl>
+            </article>
           );
         }}
       />

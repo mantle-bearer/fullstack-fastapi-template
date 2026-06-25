@@ -70,25 +70,25 @@ clone your new repository locally.
 With the GitHub CLI:
 
 ```bash
-gh repo create my-fastapi-app --template OWNER/fullstack-fastapi-template --clone
+gh repo create my-fastapi-app --template mantle-bearer/fullstack-fastapi-template --clone
 cd my-fastapi-app
 ```
 
-Replace `OWNER/fullstack-fastapi-template` with the published repository path.
+Replace `mantle-bearer/fullstack-fastapi-template` with the published repository path.
 
 ### Option 2: degit
 
 Use `degit` when you want a clean project directory without Git history:
 
 ```bash
-npx degit OWNER/fullstack-fastapi-template my-fastapi-app
+npx degit mantle-bearer/fullstack-fastapi-template my-fastapi-app
 cd my-fastapi-app
 ```
 
 Use a tagged version for reproducible starts:
 
 ```bash
-npx degit OWNER/fullstack-fastapi-template#v0.1.0 my-fastapi-app
+npx degit mantle-bearer/fullstack-fastapi-template#v0.1.0 my-fastapi-app
 cd my-fastapi-app
 ```
 
@@ -97,14 +97,14 @@ cd my-fastapi-app
 Use Copier when you want prompted project settings:
 
 ```bash
-uvx copier copy gh:OWNER/fullstack-fastapi-template my-fastapi-app
+uvx copier copy gh:mantle-bearer/fullstack-fastapi-template my-fastapi-app
 cd my-fastapi-app
 ```
 
 For a tagged version:
 
 ```bash
-uvx copier copy gh:OWNER/fullstack-fastapi-template --vcs-ref v0.1.0 my-fastapi-app
+uvx copier copy gh:mantle-bearer/fullstack-fastapi-template --vcs-ref v0.1.0 my-fastapi-app
 cd my-fastapi-app
 ```
 
@@ -113,7 +113,7 @@ cd my-fastapi-app
 Clone directly if you want this repository's Git history:
 
 ```bash
-git clone https://github.com/OWNER/fullstack-fastapi-template.git my-fastapi-app
+git clone https://github.com/mantle-bearer/fullstack-fastapi-template.git my-fastapi-app
 cd my-fastapi-app
 ```
 

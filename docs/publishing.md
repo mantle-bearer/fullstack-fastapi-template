@@ -5,7 +5,7 @@ release.
 
 ## Repository Cleanup
 
-- Replace `OWNER/fullstack-fastapi-template` placeholders in docs.
+- Replace `mantle-bearer/fullstack-fastapi-template` placeholders in docs.
 - Keep `.env` untracked.
 - Keep `.fastapicloud/` untracked.
 - Remove local databases such as `local.db`, `test.db`, and `test-e2e.db`.
@@ -29,19 +29,19 @@ just dist-check
 GitHub Template:
 
 ```bash
-gh repo create my-fastapi-app --template OWNER/fullstack-fastapi-template --clone
+gh repo create my-fastapi-app --template mantle-bearer/fullstack-fastapi-template --clone
 ```
 
 degit:
 
 ```bash
-npx degit OWNER/fullstack-fastapi-template#v0.1.0 my-fastapi-app
+npx degit mantle-bearer/fullstack-fastapi-template#v0.1.0 my-fastapi-app
 ```
 
 Copier:
 
 ```bash
-uvx copier copy gh:OWNER/fullstack-fastapi-template --vcs-ref v0.1.0 my-fastapi-app
+uvx copier copy gh:mantle-bearer/fullstack-fastapi-template --vcs-ref v0.1.0 my-fastapi-app
 ```
 
 Keep clone instructions as a fallback for users who want the full Git history.
